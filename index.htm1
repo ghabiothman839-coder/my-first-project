@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator Toolkit</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:25px;
+  font-family:Arial,sans-serif;
+  background:#101827;color:white;
+}
+.container{max-width:700px;margin:auto}
+h1{color:#60a5fa}
+.card{
+  background:#1e293b;padding:20px;
+  border-radius:14px;margin:20px 0;
+}
+input,textarea{
+  width:100%;padding:13px;margin:10px 0;
+  border:1px solid #475569;border-radius:8px;
+  background:#0f172a;color:white;font-size:16px;
+}
+button{
+  padding:12px 18px;border:0;
+  border-radius:8px;background:#2563eb;
+  color:white;font-size:16px;cursor:pointer;
+  margin:5px;
+}
+.result{
+  background:#0f172a;padding:12px;
+  border-radius:8px;margin:10px 0;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎬 Creator Toolkit</h1>
+<p>أدوات مجانية لمساعدة صناع المحتوى</p>
+
+<div class="card">
+<h2>إنشاء عناوين الفيديوهات</h2>
+<input id="topic" placeholder="اكتب موضوع الفيديو">
+<button onclick="generate()">إنشاء العناوين</button>
+<div id="results"></div>
+</div>
+
+<div class="card">
+<h2>كتابة وصف الفيديو</h2>
+<textarea id="description" rows="5"
+placeholder="اكتب أفكار الفيديو هنا..."></textarea>
+<button onclick="makeDescription()">إنشاء الوصف</button>
+<div id="output"></div>
+</div>
+
+<div class="card">
+<h2>أفكاري المحفوظة</h2>
+<input id="idea" placeholder="اكتب فكرة جديدة">
+<button onclick="saveIdea()">حفظ الفكرة</button>
+<div id="saved"></div>
+</div>
+</div>
+
+<script>
+function generate(){
+ const topic=document.getElementById('topic').value.trim();
+ if(!topic)return alert('اكتب موضوع الفيديو أولاً');
+ const titles=[
+  `كل ما تحتاج معرفته عن ${topic}`,
+  `الحقيقة الكاملة حول ${topic}`,
+  `أهم أسرار ${topic} التي يجب أن تعرفها`,
+  `لماذا يتحدث الجميع عن ${topic}؟`,
+  `دليل المبتدئين إلى ${topic}`
+ ];
+ document.getElementById('results').innerHTML=
+ titles.map(t=>`<div class="result">${t}
+ <button onclick="copyText('${t.replace(/'/g,"\\'")}')">نسخ</button></div>`).join('');
+}
+function makeDescription(){
+ const value=document.getElementById('description').value.trim();
+ if(!value)return alert('اكتب فكرة الفيديو أولاً');
+ const result=value+'\n\nشكراً على المشاهدة! لا تنس الاشتراك وتفعيل الجرس.';
+ document.getElementById('output').innerHTML=
+ `<div class="result" id="descResult"></div>
+ <button onclick="copyText(document.getElementById('descResult').innerText)">نسخ الوصف</button>`;
+ document.getElementById('descResult').innerText=result;
+}
+function saveIdea(){
+ const value=document.getElementById('idea').value.trim();
+ if(!value)return;
+ const ideas=JSON.parse(localStorage.getItem('ideas')||'[]');
+ ideas.push(value);
+ localStorage.setItem('ideas',JSON.stringify(ideas));
+ document.getElementById('idea').value='';
+ showIdeas();
+}
+function showIdeas(){
+ const ideas=JSON.parse(localStorage.getItem('ideas')||'[]');
+ document.getElementById('saved').innerHTML=
+ ideas.map((v,i)=>`<div class="result">${v}
+ <button onclick="deleteIdea(${i})">حذف</button></div>`).join('');
+}
+function deleteIdea(i){
+ const ideas=JSON.parse(localStorage.getItem('ideas')||'[]');
+ ideas.splice(i,1);
+ localStorage.setItem('ideas',JSON.stringify(ideas));
+ showIdeas();
+}
+function copyText(text){
+ navigator.clipboard.writeText(text)
+ .then(()=>alert('تم النسخ!'))
+ .catch(()=>alert('تعذر النسخ'));
+}
+showIdeas();
+</script>
+</body>
+</html>
